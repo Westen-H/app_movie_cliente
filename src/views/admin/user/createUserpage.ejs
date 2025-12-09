@@ -1,0 +1,29 @@
+<%- include("../../templates/header.ejs") %>
+
+    <main class="auth-container">
+        <h2 class="title">Crear Usuario</h2>
+                <% if (typeof success !== 'undefined') { %>
+                    <div style="color: green; margin-bottom: 1em;">
+                        <%= success %>
+                    </div>
+                <% } %>
+                <% if (typeof error !== 'undefined') { %>
+                    <div style="color: red; margin-bottom: 1em;">
+                        <%= error %>
+                    </div>
+                <% } %>
+        <form action="/admin/user/userCreateback" method="POST"  name="formRegistro"  novalidate class="auth-form">
+            <input type="text" id="nombre_usuario" name="nombre_usuario" placeholder="Nombre">
+            <input type="email" id="email" name="email" placeholder="Email">
+            <select name="role_usuario" id="role_usuario">
+                <option selected>Selecione un rol</option>
+                <option value="administrador">administrador</option>
+                <option value="user">user</option>
+            </select>
+            <input type="text" id="contrasena" name="contrasena" placeholder="password">
+            <button class="btn-primary" type="submit">enviar</button>
+        </form>
+        <a href="/admin/user/" class="btn-retroceder">Retroceder</a>    
+    </main>
+<%- include("../../templates/footer") %>
+

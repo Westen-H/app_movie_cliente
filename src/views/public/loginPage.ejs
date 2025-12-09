@@ -1,0 +1,19 @@
+<%- include("../templates/header.ejs") %>
+<main>
+  <div class="auth-container">
+        <h1 class="title">Iniciar sesión</h1>
+
+        <form action="/login" method="POST" class="auth-form">
+            <input type="email" name="email" placeholder="Correo electrónico" required novalidate>
+            <input type="password" name="password" placeholder="Contraseña" required novalidate>
+
+            <button type="submit" class="btn-primary">Entrar</button>
+        </form>
+
+        <p class="switch-text">
+            ¿No tienes cuenta?
+            <a href="/registro" class="switch-link">Regístrate</a>
+        </p>
+    </div>
+</main>
+<%- include("../templates/footer.ejs") %>

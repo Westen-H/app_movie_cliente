@@ -1,0 +1,144 @@
+<%- include('../templates/header') %>
+
+<main class="container mb100">
+
+    <% /* Crear redirect por defecto (si estamos en favoritos) */ %>
+    <% const urlRetorno = redirectUrl || '/user/favoritos'; %>
+
+    <!-- FORMULARIO DE BÚSQUEDA -->
+    <form action="/user/search" method="GET" class="search-form">
+        <input 
+            type="text"
+            name="title"
+            class="search-input"
+            placeholder="Buscar películas..."
+            value="<%= tituloBuscado || '' %>"
+        >
+        <button type="submit" class="search-btn">Buscar</button>
+    </form>
+
+    <div class="pelis-grid" id="pelisGrid">
+
+        <% 
+            if (peliculas === null) { 
+        %>
+            <p style="text-align:center; margin-top:20px;"><%= msg %></p>
+
+        <% 
+            } else if (Array.isArray(peliculas) && peliculas.length === 0) { 
+        %>
+            <p style="text-align:center; margin-top:20px;">
+                <%= msg || "No se encontró ninguna película con ese título :(" %>
+            </p>
+
+        <% 
+            } else if (Array.isArray(peliculas)) { 
+                peliculas.forEach(pelicula => { 
+        %>
+
+            <div class="peli-card">
+
+                <img 
+                    src="http://localhost:4001/api/v1/uploads/<%= pelicula.img_pelicula %>"
+                    alt="<%= pelicula.tit_pelicula %>"
+                >
+
+                <div class="peli-info">
+
+                    <p class="peli-titulo"><%= pelicula.tit_pelicula %></p>
+
+                    <!-- Ver detalles -->
+                    <a href="/user/search/<%= pelicula.id_pelicula %>">
+                        <button class="details-btn">Ver más</button>
+                    </a>
+
+                    <%
+                        const estaEnFavoritos = Array.isArray(favoritosIds) 
+                            ? favoritosIds.includes(pelicula.id_pelicula)
+                            : false;
+
+                        const icono = estaEnFavoritos ? "❤️" : "🤍";
+                    %>
+
+                    <!-- ❤️ Toggle sin recargar -->
+                    <button 
+                        class="like-btn toggle-fav-btn"
+                        data-movie-id="<%= pelicula.id_pelicula %>"
+                        data-isfav="<%= estaEnFavoritos %>"
+                        data-esfavoritos="<%= typeof esFavoritos !== 'undefined' && esFavoritos ? 'true' : 'false' %>"
+
+                    >
+                        <%= icono %>
+                    </button>
+
+                </div>
+
+            </div>
+
+        <% 
+                });
+            }
+        %>
+
+    </div>
+
+</main>
+
+<%- include('../templates/footer') %>
+
+<!-- =================================== -->
+<!--   SCRIPT TOGGLE AJAX SIN RECARGAR   -->
+<!-- =================================== -->
+
+<script>
+    document.querySelectorAll(".toggle-fav-btn").forEach(btn => {
+
+        btn.addEventListener("click", async (e) => {
+            e.preventDefault();
+
+            const movieId = btn.dataset.movieId;
+            const isFav = btn.dataset.isfav === "true";
+            const esFavoritos = btn.dataset.esfavoritos === "true";
+
+            try {
+                const resp = await fetch("http://localhost:4001/api/v1/favorito/toggle", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    credentials: "include",
+                    body: JSON.stringify({
+                        id_pelicula: movieId
+                    })
+                });
+
+                const data = await resp.json();
+
+                if (!resp.ok) {
+                    console.error("Error toggle favorito:", data);
+                    return;
+                }
+
+                // --- actualizar icono ---
+                if (data.accion === "creado") {
+                    btn.innerText = "❤️";
+                    btn.dataset.isfav = "true";
+                } else {
+                    btn.innerText = "🤍";
+                    btn.dataset.isfav = "false";
+
+                    // --- si estamos en la página de favoritos → eliminar tarjeta ---
+                    if (esFavoritos) {
+                        const card = btn.closest(".peli-card");
+                        if (card) card.remove();
+                    }
+                }
+
+            } catch (err) {
+                console.error("Error en petición toggle:", err);
+            }
+
+        });
+
+    });
+</script>

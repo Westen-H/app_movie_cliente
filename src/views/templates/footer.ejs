@@ -1,0 +1,59 @@
+<footer>
+    <p>© 2025 Movie_App — Todos los derechos reservados.</p>
+</footer>
+
+<script>
+    // Script del toggle sin recargar la página (hecho con mi estilo de comentarios)
+    document.querySelectorAll(".like-btn").forEach(btn => {
+
+        btn.addEventListener("click", async (e) => {
+            e.preventDefault(); // ← No recargar la página
+
+            const movieId = btn.dataset.id;
+            const userId = btn.dataset.user; // ← ahora se usa el data-user correcto
+
+            // Si por alguna razón no tenemos userId → no mandamos nada raro
+            if (!userId) {
+                console.warn("No hay userId disponible en el botón");
+                return;
+            }
+
+            try {
+                const resp = await fetch("http://localhost:4001/api/v1/favorito/toggle", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    credentials: "include", // ← Esto envía la cookie con el token
+                    body: JSON.stringify({
+                        id_pelicula: movieId,
+                        id_usuario: userId
+                    })
+                });
+
+                const data = await resp.json();
+
+                if (!resp.ok) {
+                    console.error("Error toggle favorito:", data);
+                    return;
+                }
+
+                // Cambiar icono visual sin recargar
+                if (data.accion === "creado") {
+                    btn.innerText = "❤️";
+                } else {
+                    btn.innerText = "🤍";
+                }
+
+            } catch (err) {
+                console.error("Error en petición toggle:", err);
+            }
+
+        });
+
+    });
+</script>
+
+
+</body>
+</html>
